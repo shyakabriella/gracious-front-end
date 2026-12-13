@@ -1,5 +1,8 @@
+import SimilarProperties from "@/components/website/SimilarProperties";
+import PropertyDescription from "@/components/website/PropertyDescription";
 import { Suspense } from "react";
 import Image from "next/image";
+import PropertyGallery from "@/components/website/PropertyGallery";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { apiUrl } from "@/lib/auth/server";
@@ -183,97 +186,178 @@ async function PropertyDetailsContent({ params }: PageProps) {
     entry[1] !== ""
   );
 
+  const whatsappMessage = encodeURIComponent(
+    `Hello Gracious Investment, I am interested in ${property.title}. Reference: ${property.reference || property.slug}. https://graciousinvestment.com/properties/${encodeURIComponent(property.slug)}`
+  );
+
+  const listingLabel =
+    property.listing_type === "rent"
+      ? "For Rent"
+      : property.listing_type === "sale"
+        ? "For Sale"
+        : "Property";
+
+  const cardClass =
+    "rounded-xl border border-[#003020]/10 bg-white p-4 sm:p-6 shadow-sm transition-shadow duration-300 hover:shadow-md";
+
   return (
-    <main className="bg-[#f8faf9]">
-      <section className="mx-auto max-w-7xl px-5 pb-24 pt-28 sm:px-8 lg:pt-36">
-        <Link
-          href="/properties"
-          className="text-sm font-semibold text-[#025a58] hover:underline"
+    <div className="min-h-screen bg-[#FAF7EF] text-slate-900 [color-scheme:light]">
+      <style>{`
+        @keyframes graciousDetailsIn {
+          from {
+            opacity: 0;
+            transform: translateY(15px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+      `}</style>
+
+      <section className="mx-auto w-full max-w-[1600px] px-3 pb-12 pt-28 sm:px-6 sm:pb-16 lg:px-[5.5%] lg:pt-40">
+
+        {/* Breadcrumb */}
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-5 flex flex-wrap items-center gap-2 text-xs text-gray-500 sm:text-sm"
         >
-          ← Back to properties
-        </Link>
+          <Link href="/" className="hover:text-[#003020]">
+            Home
+          </Link>
+          <span>/</span>
+          <Link href="/properties" className="hover:text-[#003020]">
+            Properties
+          </Link>
+          <span>/</span>
+          <span className="text-[#003020]">
+            Property Details
+          </span>
+        </nav>
 
-        <div className="mt-8">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#02716d]">
-            {property.category?.name ??
-              (property.listing_type === "rent" ? "For Rent" : "Property")}
-          </p>
+        {/* Property title and price */}
+        <div className="mb-6 flex flex-col justify-between gap-3 motion-safe:animate-[graciousDetailsIn_500ms_ease-out] lg:flex-row lg:items-end">
 
-          <h1 className="mt-3 text-3xl font-semibold text-[#123b39] sm:text-5xl">
-            {property.title}
-          </h1>
-
-          {location && (
-            <p className="mt-4 text-base text-slate-600">
-              {location}
+          <div className="min-w-0">
+            <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#9B741C]">
+              {listingLabel}
+              {property.category?.name
+                ? ` · ${property.category.name}`
+                : ""}
             </p>
-          )}
 
-          <p className="mt-6 text-3xl font-bold text-[#025a58]">
-            {displayPrice(property)}
-          </p>
+            <h1 className="break-words text-xl font-bold leading-tight text-[#003020] sm:text-3xl lg:text-[32px]">
+              {property.title}
+            </h1>
 
-          {property.reference && (
-            <p className="mt-2 text-sm text-slate-500">
-              Reference: {property.reference}
+            {location && (
+              <p className="mt-2 flex items-start gap-2 text-sm text-gray-500">
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#B58A24"
+                  strokeWidth="2"
+                  className="shrink-0"
+                  aria-hidden="true"
+                >
+                  <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+                {location}
+              </p>
+            )}
+          </div>
+
+          <div className="shrink-0">
+            <p className="text-2xl font-bold text-[#003020] sm:text-3xl">
+              {displayPrice(property)}
             </p>
-          )}
+          </div>
         </div>
 
-        {images.length > 0 ? (
-          <div className="mt-10 grid gap-4 md:grid-cols-2">
-            {images.map((url, index) => (
-              <div
-                key={url}
-                className={`relative overflow-hidden rounded-2xl bg-slate-100 ${
-                  index === 0 ? "md:col-span-2" : ""
-                }`}
-              >
-                <div className="relative aspect-[4/3]">
-                  <Image
-                    src={url}
-                    alt={`${property.title} photo ${index + 1}`}
-                    fill
-                    sizes="(min-width: 1024px) 75vw, 100vw"
-                    className="object-cover"
-                    unoptimized
-                    priority={index === 0}
-                  />
-                </div>
+        {/* Main two-column layout */}
+        <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,2.15fr)_minmax(320px,1fr)] lg:gap-8">
+
+          {/* Left column */}
+          <div className="min-w-0 space-y-4 sm:space-y-6 motion-safe:animate-[graciousDetailsIn_650ms_ease-out]">
+
+            <PropertyGallery
+              images={images}
+              title={property.title}
+              listingType={property.listing_type}
+            />
+
+            {/* Quick property information */}
+            <div className={cardClass}>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-3 text-xs sm:gap-x-6 sm:text-sm text-gray-600">
+
+                <span className="rounded-md bg-[#003020]/5 px-3 py-2 font-semibold text-[#003020]">
+                  {property.category?.name || "Property"} · {listingLabel}
+                </span>
+
+                {property.bedrooms != null && (
+                  <span className="flex items-center gap-2">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#003020" strokeWidth="1.6" aria-hidden="true">
+                      <path d="M3 18V7m18 11v-7H3m0 4h18M7 11V7h10v4M3 18v2m18-2v2" />
+                    </svg>
+                    {property.bedrooms} Bedrooms
+                  </span>
+                )}
+
+                {property.bathrooms != null && (
+                  <span className="flex items-center gap-2">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#003020" strokeWidth="1.6" aria-hidden="true">
+                      <path d="M3 12h18v3a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-3ZM6 12V5a2 2 0 0 1 4 0v1M7 20v2m10-2v2" />
+                    </svg>
+                    {property.bathrooms} Bathrooms
+                  </span>
+                )}
+
+                {property.parking_spaces != null && (
+                  <span>
+                    {property.parking_spaces} Parking Spaces
+                  </span>
+                )}
+
+                {property.is_furnished === true && (
+                  <span className="font-medium text-[#9B741C]">
+                    Furnished
+                  </span>
+                )}
               </div>
-            ))}
-          </div>
-        ) : (
-          <div className="mt-10 flex aspect-[16/7] items-center justify-center rounded-2xl bg-slate-200 px-5 text-center text-slate-500">
-            Property photos coming soon
-          </div>
-        )}
+            </div>
 
-        <div className="mt-12 grid gap-8 lg:grid-cols-[2fr_1fr]">
-          <article className="rounded-2xl bg-white p-6 shadow-sm sm:p-9">
-            <h2 className="text-2xl font-semibold text-[#123b39]">
-              About this property
-            </h2>
+            {/* Property description */}
+            <article className={cardClass}>
+              <h2 className="mb-4 text-xl font-bold text-[#003020]">
+                About this property
+              </h2>
 
-            <p className="mt-5 whitespace-pre-line leading-8 text-slate-600">
-              {property.description ||
-                "Contact Gracious Investment for more details about this property."}
-            </p>
+              <PropertyDescription
+                description={property.description}
+              />
+            </article>
 
+            {/* Property specifications */}
             {specifications.length > 0 && (
-              <>
-                <h2 className="mt-10 text-xl font-semibold text-[#123b39]">
-                  Property specifications
+              <section className={cardClass}>
+                <h2 className="mb-5 text-xl font-bold text-[#003020]">
+                  Property Features
                 </h2>
 
-                <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {specifications.map(([label, value]) => (
                     <div
                       key={String(label)}
-                      className="rounded-xl border border-slate-200 p-4"
+                      className="rounded-lg border border-[#003020]/10 bg-[#FAF7EF]/60 p-3 sm:p-4 transition-colors hover:border-[#B58A24]"
                     >
-                      <p className="text-sm text-slate-500">{label}</p>
-                      <p className="mt-1 font-semibold text-[#123b39]">
+                      <p className="text-xs text-gray-500">
+                        {label}
+                      </p>
+
+                      <p className="mt-1 break-words text-base font-bold sm:text-lg text-[#003020]">
                         {String(value)}
                         {label === "Land Size" ||
                         label === "Building Size"
@@ -283,34 +367,189 @@ async function PropertyDetailsContent({ params }: PageProps) {
                     </div>
                   ))}
                 </div>
-              </>
+              </section>
             )}
-          </article>
 
-          <aside className="h-fit rounded-2xl bg-white p-7 shadow-sm">
-            <h2 className="text-xl font-semibold text-[#123b39]">
-              Interested in this property?
-            </h2>
+            {/* Location */}
+            {location && (
+              <section className={cardClass}>
+                <h2 className="mb-5 text-xl font-bold text-[#003020]">
+                  Property Location
+                </h2>
 
-            <p className="mt-4 leading-7 text-slate-600">
-              Contact our team for more information or to arrange a viewing.
-            </p>
+                <div className="flex flex-col items-start justify-between gap-4 rounded-lg border border-[#003020]/10 bg-[#E1E8E2] p-3 sm:p-5 sm:flex-row sm:items-center">
 
-            <PropertyInquiryForm
-              slug={property.slug}
-              listingType={property.listing_type}
-            />
+                  <div className="flex items-center gap-3">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#003020" strokeWidth="1.7" aria-hidden="true">
+                      <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
 
-            <Link
-              href="/contact"
-              className="mt-7 inline-flex rounded-full bg-[#025a58] px-7 py-3.5 font-semibold text-white transition-colors hover:bg-[#047370]"
-            >
-              Contact Gracious Investment
-            </Link>
+                    <div>
+                      <p className="font-semibold text-[#003020]">
+                        {location}
+                      </p>
+                      <p className="mt-1 text-xs text-gray-500">
+                        Search the surrounding area
+                      </p>
+                    </div>
+                  </div>
+
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location + ", Rwanda")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="shrink-0 rounded-md bg-white px-4 py-2.5 text-xs font-semibold text-[#003020] shadow-sm transition-colors hover:bg-[#E0A020]"
+                  >
+                    Open Google Maps ↗
+                  </a>
+                </div>
+              </section>
+            )}
+
+          </div>
+
+          {/* Sticky contact panel */}
+          <aside className="min-w-0 self-start motion-safe:animate-[graciousDetailsIn_800ms_ease-out] lg:sticky lg:top-36 lg:max-h-[calc(100dvh_-_10rem)] lg:overflow-y-auto lg:overscroll-contain">
+
+            <div className="overflow-hidden rounded-xl border border-[#003020]/10 bg-white shadow-sm">
+
+              {/* Company identity */}
+              <div className="flex items-center gap-3 bg-[#003020] px-4 py-3 sm:px-5 sm:py-4">
+                <Image
+                  src="/logo.png"
+                  alt="Gracious Investment"
+                  width={48}
+                  height={48}
+                  className="h-12 w-12 rounded-full object-contain"
+                />
+
+                <div>
+                  <h2 className="text-sm font-bold text-white">
+                    Gracious Investment Ltd
+                  </h2>
+                  <p className="mt-1 text-xs text-[#FFD050]">
+                    Your Property, Our Commitment.
+                  </p>
+                </div>
+              </div>
+
+              {property.reference && (
+                <div className="flex flex-wrap justify-between gap-2 border-b border-gray-100 bg-[#FAF7EF] px-5 py-3 text-xs">
+                  <span className="text-gray-500">
+                    Listing Reference
+                  </span>
+                  <span className="font-bold text-[#003020]">
+                    {property.reference}
+                  </span>
+                </div>
+              )}
+
+              <div className="p-4">
+
+                <h3 className="text-base font-bold text-[#003020]">
+                  Contact Our Team
+                </h3>
+
+                <p className="mt-1 text-xs leading-5 text-gray-500">
+                  Ask about this property or arrange a viewing.
+                </p>
+
+                {/* Direct contact buttons */}
+                <div className="mt-4 grid grid-cols-2 gap-2">
+
+                  <a
+                    href={`https://wa.me/250786875674?text=${whatsappMessage}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-2 rounded-lg border border-[#168347] bg-[#F0FDF4] px-2 py-3 text-xs font-bold text-[#168347] transition-colors hover:bg-[#168347] hover:text-white"
+                  >
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <path d="M21 11.5a9 9 0 0 1-13 8L3 21l1.5-5A9 9 0 1 1 21 11.5Z" />
+                      <path d="M9 8c0 4 3 7 7 7l1-2-3-1-1 1-2-2 1-1-1-3Z" />
+                    </svg>
+                    WhatsApp
+                  </a>
+
+                  <a
+                    href="tel:+250786875674"
+                    className="flex items-center justify-center gap-2 rounded-lg bg-[#E0A020] px-2 py-3 text-xs font-bold text-[#003020] transition-colors hover:bg-[#FFD050]"
+                  >
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <path d="M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a14 14 0 0 1-7-7l2-2Z" />
+                    </svg>
+                    Call Agent
+                  </a>
+                </div>
+
+                {/* Existing CRM enquiry form */}
+                <PropertyInquiryForm
+                  slug={property.slug}
+                  propertyTitle={property.title}
+                  listingType={property.listing_type}
+                />
+
+                {/* Share property */}
+                <div className="mt-6 border-t border-gray-100 pt-5">
+                  <p className="mb-3 text-xs font-semibold text-gray-500">
+                    Share this property
+                  </p>
+
+                  <div className="grid grid-cols-3 gap-2">
+
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(property.title + " https://graciousinvestment.com/properties/" + encodeURIComponent(property.slug))}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-md bg-[#E1E8E2] px-2 py-2.5 text-center text-xs font-semibold text-[#003020] hover:bg-[#C9DDD0]"
+                    >
+                      WhatsApp
+                    </a>
+
+                    <a
+                      href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent("https://graciousinvestment.com/properties/" + encodeURIComponent(property.slug))}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-md bg-blue-50 px-2 py-2.5 text-center text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                    >
+                      Facebook
+                    </a>
+
+                    <a
+                      href={`mailto:?subject=${encodeURIComponent(property.title)}&body=${encodeURIComponent("https://graciousinvestment.com/properties/" + encodeURIComponent(property.slug))}`}
+                      className="rounded-md bg-gray-100 px-2 py-2.5 text-center text-xs font-semibold text-gray-700 hover:bg-gray-200"
+                    >
+                      Email
+                    </a>
+                  </div>
+                </div>
+
+              </div>
+            </div>
           </aside>
+
         </div>
+
+        <Suspense fallback={null}>
+          <SimilarProperties
+            currentSlug={property.slug}
+            listingType={property.listing_type}
+            district={property.district}
+            sector={property.sector}
+          />
+        </Suspense>
+
+        <div className="mt-10">
+          <Link
+            href="/properties"
+            className="inline-flex items-center gap-2 rounded-lg border border-[#003020]/20 bg-white px-5 py-3 text-sm font-semibold text-[#003020] transition-colors hover:bg-[#003020] hover:text-white"
+          >
+            ← Browse More Properties
+          </Link>
+        </div>
+
       </section>
-    </main>
+    </div>
   );
 }
 

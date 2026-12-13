@@ -1,30 +1,33 @@
+import ReviewsSection from "@/components/website/ReviewsSection";
+import TeamSection from "@/components/website/TeamSection";
 import { Suspense } from "react";
 import Hero from "@/components/website/Hero";
+import AboutSection from "@/components/website/AboutSection";
 import PopularProperties from "@/components/website/PopularProperties";
-import PublicHomeStats from "@/components/website/PublicHomeStats";
-import Services from "@/components/website/Services";
 
 export default function HomePage() {
   return (
     <>
       <Hero />
+
       <Suspense
         fallback={
           <section
-            className="bg-[#FAF7EF] px-5 py-24 text-center text-sm text-slate-500"
-            aria-label="Featured properties loading"
+            className="bg-[#FAF7EF] px-5 py-8 text-center text-sm text-slate-500"
+            aria-label="Properties loading"
           >
-            Loading featured properties...
+            Loading properties...
           </section>
         }
       >
         <PopularProperties />
       </Suspense>
-      <Suspense fallback={null}>
-        <PublicHomeStats />
-      </Suspense>
 
-      <Services />
+      <AboutSection />
+
+      <TeamSection />
+
+      <ReviewsSection />
     </>
   );
 }
