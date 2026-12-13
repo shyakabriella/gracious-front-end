@@ -3,79 +3,111 @@ import Link from "next/link";
 import type { Property } from "@/types/property";
 import { formatPrice } from "@/lib/properties";
 
-function BedIcon() {
+export default function PropertyCard({
+  property,
+  compact = false,
+}: {
+  property: Property;
+  compact?: boolean;
+}) {
+  const price = property.currency
+    ? `${new Intl.NumberFormat("en-US", {
+        maximumFractionDigits: 0,
+      }).format(property.price)} ${property.currency}`
+    : formatPrice(property.price);
+
+  const specifications = [
+    typeof property.beds === "number" && property.beds > 0
+      ? `${property.beds} Beds`
+      : null,
+    typeof property.baths === "number" && property.baths > 0
+      ? `${property.baths} Baths`
+      : null,
+  ].filter(Boolean);
+
   return (
-    <svg width="26" height="18" viewBox="0 0 26 18" fill="currentColor" aria-hidden>
-      <path d="M0 0h2v11h22V8a3 3 0 0 0-3-3H10v6H2V0H0zm4 6a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0zM0 12h26v6h-2v-2H2v2H0v-6z" />
-    </svg>
-  );
-}
+    <article
+      data-layout="compact-property-card"
+      className={`group h-full overflow-hidden rounded-xl border border-gray-200 bg-white transition-all duration-200 hover:shadow-md ${
+        compact ? "p-0" : "p-1.5"
+      }`}
+    >
+      <Link
+        href={`/properties/${property.slug}`}
+        className="block h-full rounded-lg focus-visible:outline-2 focus-visible:outline-[#025a58]"
+        aria-label={`View ${property.location}`}
+      >
+        <div className={`relative w-full overflow-hidden bg-slate-100 ${
+          compact ? "aspect-video" : "aspect-[5/4] rounded-lg"
+        }`}>
+          {property.image ? (
+            <Image
+              src={property.image}
+              alt={`${property.location} property`}
+              fill
+              sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+              className="object-cover transition-transform duration-300 group-hover:scale-105"
+              unoptimized
+            />
+          ) : (
+            <div className="flex h-full flex-col items-center justify-center gap-2 text-slate-400">
+              <svg
+                width="30"
+                height="30"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                aria-hidden="true"
+              >
+                <path d="m3 10 9-7 9 7v10H3z" />
+                <path d="M9 20v-7h6v7" />
+              </svg>
 
-function BathIcon() {
-  return (
-    <svg width="24" height="22" viewBox="0 0 24 22" fill="currentColor" aria-hidden>
-      <path d="M3 1h7v2H5v6h16v2h-1v3a5 5 0 0 1-3 4.6V21h-2v-2H8v2H6v-2.4A5 5 0 0 1 3 14v-3H2V9h1V1zm2 10v3a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-3H5z" />
-    </svg>
-  );
-}
-
-export default function PropertyCard({ property }: { property: Property }) {
-  return (
-    <article className="overflow-hidden border border-gray-100 bg-white shadow-sm transition-shadow hover:shadow-lg">
-      <div className="relative aspect-[4/3] w-full">
-        {property.image ? (
-          <Image
-            src={property.image}
-            alt={`${property.location} property`}
-            fill
-            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            className="object-cover"
-            unoptimized
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center bg-slate-100 px-5 text-center text-sm text-slate-500">
-            Property photo coming soon
-          </div>
-        )}
-      </div>
-
-      <div className="px-9 pb-10 pt-10">
-        <p className="inline-block border-b-2 border-[#025a58] pb-1 text-2xl font-semibold text-[#025a58]">
-          {property.currency
-            ? new Intl.NumberFormat("en-RW", {
-                style: "currency",
-                currency: property.currency,
-                maximumFractionDigits: 0,
-              }).format(property.price)
-            : formatPrice(property.price)}
-        </p>
-
-        <p className="mt-4 text-[15px] tracking-wide text-gray-500">
-          {property.address}
-        </p>
-
-        <h3 className="mt-3 text-2xl font-semibold text-gray-900">
-          {property.location}
-        </h3>
-
-        <div className="mt-6 flex items-center gap-6 text-gray-500">
-          <span className="flex items-center gap-2 text-[15px]">
-            <BedIcon />
-            {property.beds ?? "—"} beds
-          </span>
-          <span className="flex items-center gap-2 text-[15px]">
-            <BathIcon />
-            {property.baths ?? "—"} baths
-          </span>
+              <span className="text-xs">
+                Property photo coming soon
+              </span>
+            </div>
+          )}
         </div>
 
-        <Link
-          href={`/properties/${property.slug}`}
-          className="mt-8 inline-block rounded-full bg-[#025a58] px-5 py-3.5 text-lg font-medium text-white transition-colors hover:bg-[#047370]"
-        >
-          See details
-        </Link>
-      </div>
+        <div className={compact ? "p-4" : "px-1.5 pb-2 pt-2.5"}>
+          <p className={`font-bold text-[#003020] ${
+            compact ? "text-xl leading-6" : "text-[16px] leading-5"
+          }`}>
+            {price}
+          </p>
+
+          <h3 className={`mt-1 text-[13px] font-semibold leading-5 text-gray-800 ${
+            compact ? "line-clamp-2" : "truncate"
+          }`}>
+            {property.location}
+          </h3>
+
+          {specifications.length > 0 && (
+            <p className="mt-0.5 text-[12px] leading-5 text-gray-500">
+              {specifications.join(" · ")}
+            </p>
+          )}
+
+          <div className="mt-0.5 flex items-center gap-1 text-[12px] text-gray-500">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="#d4a321"
+              className="shrink-0"
+              aria-hidden="true"
+            >
+              <path d="M12 2a8 8 0 0 0-8 8c0 6 8 12 8 12s8-6 8-12a8 8 0 0 0-8-8zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" />
+            </svg>
+
+            <span className="truncate">
+              {property.address}
+            </span>
+          </div>
+        </div>
+      </Link>
     </article>
   );
 }

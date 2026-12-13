@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 type Props = {
   slug: string;
   listingType?: string | null;
+  propertyTitle?: string;
 };
 
 type ApiData = {
@@ -14,11 +15,12 @@ type ApiData = {
 };
 
 const inputClass =
-  "mt-1.5 w-full rounded-xl border border-slate-300 " +
-  "bg-white px-4 py-3 text-sm text-slate-900 " +
+  "w-full rounded-md border border-[#003020]/15 " +
+  "bg-white px-3 py-2.5 text-base lg:text-sm text-slate-900 " +
   "placeholder:text-slate-400 " +
-  "focus:border-[#025a58] focus:outline-none " +
-  "focus:ring-2 focus:ring-teal-100 " +
+  "transition-all duration-200 hover:border-[#B58A24]/60 " +
+  "focus:border-[#B58A24] focus:outline-none " +
+  "focus:ring-2 focus:ring-[#E0A020]/15 " +
   "disabled:cursor-not-allowed disabled:opacity-60";
 
 function isRecord(
@@ -65,11 +67,16 @@ function getApiError(
 export default function PropertyInquiryForm({
   slug,
   listingType,
+  propertyTitle,
 }: Props) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(
+    propertyTitle
+      ? `Hello, I am interested in ${propertyTitle.slice(0, 4500)}. Please send me more information.`
+      : "Hello, I am interested in this property. Please send me more information."
+  );
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -284,12 +291,12 @@ export default function PropertyInquiryForm({
   }
 
   return (
-    <div className="mt-6 border-t border-slate-200 pt-6">
-      <h3 className="text-lg font-bold text-[#123b39]">
-        Send a Property Inquiry
+    <div className="mt-4 border-t border-slate-200 pt-4">
+      <h3 className="text-sm font-bold text-[#003020]">
+        Send an Enquiry
       </h3>
 
-      <p className="mt-2 text-sm leading-6 text-slate-600">
+      <p className="mt-1 text-xs leading-5 text-slate-500">
         Tell us what you would like to know about this
         {" "}
         {propertyKind}. Our team will contact you.
@@ -298,7 +305,7 @@ export default function PropertyInquiryForm({
       <form
         onSubmit={(event) => void handleSubmit(event)}
         aria-busy={submitting}
-        className="mt-5 space-y-4"
+        className="mt-3 space-y-2.5"
       >
         {error && (
           <p
@@ -310,7 +317,7 @@ export default function PropertyInquiryForm({
         )}
 
         <label className="block text-sm font-semibold text-slate-800">
-          Full Name *
+          <span className="sr-only">Full Name *</span>
           <input
             type="text"
             name="name"
@@ -328,7 +335,7 @@ export default function PropertyInquiryForm({
         </label>
 
         <label className="block text-sm font-semibold text-slate-800">
-          Phone Number
+          <span className="sr-only">Phone Number</span>
           <input
             type="tel"
             name="phone"
@@ -339,13 +346,13 @@ export default function PropertyInquiryForm({
             }
             maxLength={30}
             disabled={submitting || needsVerification}
-            placeholder="+250 7XX XXX XXX"
+            placeholder="Phone number"
             className={inputClass}
           />
         </label>
 
         <label className="block text-sm font-semibold text-slate-800">
-          Email Address
+          <span className="sr-only">Email Address</span>
           <input
             type="email"
             name="email"
@@ -356,7 +363,7 @@ export default function PropertyInquiryForm({
             }
             maxLength={255}
             disabled={submitting || needsVerification}
-            placeholder="you@example.com"
+            placeholder="Email address"
             className={inputClass}
           />
         </label>
@@ -367,10 +374,10 @@ export default function PropertyInquiryForm({
         </p>
 
         <label className="block text-sm font-semibold text-slate-800">
-          Your Message *
+          <span className="sr-only">Your Message *</span>
           <textarea
             name="message"
-            rows={5}
+            rows={3}
             value={message}
             onChange={(event) =>
               setMessage(event.target.value)
@@ -393,11 +400,11 @@ export default function PropertyInquiryForm({
             !message.trim() ||
             (!phone.trim() && !email.trim())
           }
-          className="w-full rounded-xl bg-[#025a58] px-5 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#047370] disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-md bg-[#003020] px-4 py-2.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#07543B] hover:shadow-md motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {submitting
-            ? "Sending Your Inquiry..."
-            : "Send Inquiry"}
+            ? "Sending..."
+            : "Send Enquiry →"}
         </button>
 
         <p className="text-xs leading-5 text-slate-500">

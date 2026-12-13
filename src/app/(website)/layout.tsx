@@ -1,3 +1,4 @@
+import WhatsAppBadge from "@/components/website/WhatsAppBadge";
 import Footer from "@/components/website/Footer";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -33,6 +34,7 @@ export default function WebsiteLayout({
       </Suspense>
       <main>{children}</main>
       <Footer />
+      <WhatsAppBadge />
     </>
   );
 }
